@@ -1,0 +1,27 @@
+# Blueprint do Render: publica o site como Static Site (plano gratuito).
+# No Render: New + > Blueprint > escolher este repositório > Apply.
+# Cada push para o main volta a publicar.
+services:
+  - type: web
+    runtime: static
+    name: indico-coffee
+    branch: main
+    # Copia o site para dist/ e falha se faltar alguma imagem, CSS ou JS
+    buildCommand: npm run build
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    headers:
+      # Segurança básica em todas as páginas
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      # As imagens mudam pouco: o navegador guarda-as durante 7 dias
+      - path: /assets/img/*
+        name: Cache-Control
+        value: public, max-age=604800
